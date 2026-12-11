@@ -2,15 +2,12 @@ import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { setLang, useLang } from '../lib/i18n';
 import landingVideo from '../assets/landing-hero-6月新版.mp4';
+import landingPoster from '../assets/landing-hero-6月新版.png';
 import optionLogo from '../assets/option-logo-mark.svg';
-
-const CTA_REVEAL_TIME = 5.2;
-const LEAD_TEXT_REVEAL_TIME = CTA_REVEAL_TIME - 1;
 
 export function Landing({ onStart }: { onStart: () => void }) {
   const [lang] = useLang();
-  const [showCta, setShowCta] = useState(false);
-  const [showLeadText, setShowLeadText] = useState(false);
+  const [videoStarted, setVideoStarted] = useState(false);
   const isZh = lang === 'zh';
   const artFont = '"Songti SC", "STSong", "Noto Serif CJK SC", "Playfair Display", serif';
   const copy = isZh ? {
@@ -30,8 +27,22 @@ export function Landing({ onStart }: { onStart: () => void }) {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#8fb4c9]">
-      <header className="absolute inset-x-0 top-0 z-40 flex items-center justify-between px-6 py-5 sm:px-10">
+    <div className="relative flex h-full flex-col overflow-y-auto bg-[#8fb4c9]">
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <img src={landingPoster} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <video
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 motion-reduce:hidden ${videoStarted ? 'opacity-100' : 'opacity-0'}`}
+          src={landingVideo}
+          autoPlay
+          muted
+          playsInline
+          preload="none"
+          onPlaying={() => setVideoStarted(true)}
+          onError={() => setVideoStarted(false)}
+        />
+      </div>
+
+      <header className="relative z-10 flex flex-wrap items-center justify-between gap-3 px-6 py-5 sm:px-10">
         <div className="flex items-center gap-3 rounded-[28px] border border-white/42 bg-[linear-gradient(120deg,rgba(255,255,255,0.24),rgba(220,239,247,0.14)_48%,rgba(246,184,197,0.18))] px-3 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.62),0_8px_22px_rgba(68,103,126,0.10)] backdrop-blur-2xl">
           <div className="flex h-12 w-12 items-center justify-center rounded-[20px] border border-white/52 bg-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]">
             <img src={optionLogo} alt="Option logo" className="h-9 w-9" />
@@ -71,37 +82,8 @@ export function Landing({ onStart }: { onStart: () => void }) {
         </div>
       </header>
 
-      <div
-        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-        style={{
-          width: 'max(100vw, calc(100vh * 1932 / 1072))',
-          height: 'max(100vh, calc(100vw * 1072 / 1932))',
-        }}
-      >
-        <video
-          className="absolute inset-0 h-full w-full object-cover pointer-events-none"
-          src={landingVideo}
-          autoPlay
-          muted
-          playsInline
-          preload="auto"
-          aria-hidden="true"
-          onTimeUpdate={(event) => {
-            const { currentTime } = event.currentTarget;
-            setShowLeadText(currentTime >= LEAD_TEXT_REVEAL_TIME);
-            setShowCta(currentTime >= CTA_REVEAL_TIME);
-          }}
-          onEnded={() => {
-            setShowLeadText(true);
-            setShowCta(true);
-          }}
-        />
-
-        <div
-          className={`absolute z-30 left-1/2 top-[43%] w-[min(78vw,720px)] -translate-x-1/2 -translate-y-1/2 text-left text-[#172F42] transition-opacity duration-700 ease-out ${
-            showLeadText ? 'opacity-100' : 'opacity-0'
-          }`}
-        >
+      <div className="relative z-10 mx-auto my-auto flex w-[min(84vw,720px)] flex-col items-center gap-8 py-8 sm:gap-12">
+        <div className="w-full text-left text-[#172F42]">
           <h1
             className={`${isZh ? 'text-[clamp(3.1rem,7.4vw,6.8rem)]' : 'text-[clamp(2.8rem,5.4vw,5.25rem)]'} font-black leading-[0.92]`}
             style={{ fontFamily: artFont }}
@@ -120,13 +102,11 @@ export function Landing({ onStart }: { onStart: () => void }) {
           aria-label={copy.cta}
           title={copy.cta}
           onClick={onStart}
-          className={`absolute z-30 left-1/2 top-[72%] flex h-[62px] -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-3 rounded-full bg-[#172F42] px-9 text-lg font-black tracking-[0.03em] text-[#FFF7FB] shadow-[0_12px_24px_rgba(23,47,66,0.24)] whitespace-nowrap transition-all duration-700 ease-out hover:bg-[#243746] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${
-            showCta ? 'cursor-pointer opacity-100' : 'pointer-events-none opacity-0'
-          }`}
+          className="flex min-h-[62px] max-w-full cursor-pointer items-center justify-center gap-3 rounded-full bg-[#172F42] px-6 py-3 text-center text-lg font-black tracking-[0.03em] text-[#FFF7FB] shadow-[0_12px_24px_rgba(23,47,66,0.24)] transition-colors hover:bg-[#243746] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:px-9"
           style={{ fontFamily: artFont }}
         >
           {copy.cta}
-          <ArrowRight className="h-5 w-5 stroke-[2.6]" aria-hidden="true" />
+          <ArrowRight className="h-5 w-5 shrink-0 stroke-[2.6]" aria-hidden="true" />
         </button>
       </div>
     </div>
